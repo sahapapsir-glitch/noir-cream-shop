@@ -24,20 +24,58 @@ const STATUS = { pending: 'รอชำระเงิน', paid: 'ชำระ�
 const PAY_STATUS = { pending: 'รอชำระ', paid: 'ชำระแล้ว', cancelled: 'ยกเลิก' };
 const SHIP_STATUS = { preparing: 'เตรียมจัดส่ง', shipped: 'ส่งออกแล้ว', delivered: 'ส่งถึงแล้ว' };
 
-async function api(method, url, body) {
-  const r = await fetch(url, {
-    method,
-    cache: 'no-store',
-    headers: body ? { 'Content-Type': 'application/json' } : {},
-    body: body ? JSON.stringify(body) : undefined
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    const e = new Error(j.error || 'เกิดข้อผิดพลาด');
-    e.status = r.status;
-    throw e;
+const _apiCache = new Map();
+const _inflightGet = new Map();
+const _CACHEABLE_GET_RE = /^\/api\/(categories|config|products(\/|\?|$))/;
+
+function invalidateApiCache() {
+  _apiCache.clear();
+  _inflightGet.clear();
+}
+
+async function api(method, url, body, opts = {}) {
+  const isGet = method === 'GET' && !body;
+  const cacheable = isGet && !opts.noCache && _CACHEABLE_GET_RE.test(url);
+  if (cacheable) {
+    const hit = _apiCache.get(url);
+    if (hit && Date.now() - hit.t < 20000) return hit.data;
+    if (_inflightGet.has(url)) return _inflightGet.get(url);
   }
-  return j;
+
+  const reqPromise = (async () => {
+    const r = await fetch(url, {
+      method,
+      cache: 'no-store',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const e = new Error(j.error || 'เกิดข้อผิดพลาด');
+      e.status = r.status;
+      throw e;
+    }
+    if (cacheable) {
+      _apiCache.set(url, { data: j, t: Date.now() });
+    } else if (!isGet && !url.startsWith('/api/coupon/check')) {
+      invalidateApiCache();
+    }
+    return j;
+  })();
+
+  if (cacheable) {
+    _inflightGet.set(url, reqPromise);
+    try { return await reqPromise; }
+    finally { _inflightGet.delete(url); }
+  }
+  return reqPromise;
+}
+
+function prefetchProduct(id) {
+  if (!id) return;
+  const url = '/api/products/' + id;
+  if (_apiCache.has(url) || _inflightGet.has(url)) return;
+  api('GET', url).catch(() => {});
 }
 
 let toastTimer;
@@ -114,7 +152,7 @@ const SIZE_GUIDES = {
 /* ---------- Product Illustration (SVG Vector เฉพาะ 4 หมวดหมู่) ---------- */
 function art(img, color) {
   if (img && (/^https?:\/\//i.test(img) || /^data:image\//i.test(img))) {
-    return `<img src="${esc(img)}" alt="" loading="lazy">`;
+    return `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">`;
   }
   const key = (img || '').replace('shape:', '').toLowerCase();
   const fill = color || '#FAF7F2';
@@ -165,7 +203,7 @@ function card(p) {
   const initImg = p.image_url;
   return `<article class="card ${out ? 'is-out' : ''}">
     <button class="heart ${p.wished ? 'on' : ''}" aria-label="เพิ่มในรายการโปรด" aria-pressed="${p.wished ? 'true' : 'false'}" onclick="A.wish(${p.product_id}, this)">${heartSvg}</button>
-    <a href="#/product/${p.product_id}">
+    <a href="#/product/${p.product_id}" onpointerenter="prefetchProduct(${p.product_id})" onpointerdown="prefetchProduct(${p.product_id})">
       <div class="img">${p.is_featured ? '<span class="tag">แนะนำ</span>' : ''}${out ? '<span class="tag out">สินค้าหมด</span>' : ''}<span class="card-art" style="display:contents">${art(initImg)}</span></div>
       <h3>${esc(p.name)}</h3>
       <div class="cat-name">${esc(p.category)}</div>
@@ -279,9 +317,20 @@ function renderChrome() {
   navLinks.forEach((a) => a.classList.toggle('active', a === bestMatch));
 }
 
-async function loadCart() {
+let _cartLoadPromise = null;
+let _skipNextCartFetch = false;
+
+async function loadCart(force = false) {
+  if (!force && _skipNextCartFetch) {
+    _skipNextCartFetch = false;
+    renderChrome();
+    return state.cart;
+  }
   if (state.user) {
-    try { state.cart = await api('GET', '/api/cart'); } catch { /* ignore */ }
+    if (!_cartLoadPromise || force) {
+      _cartLoadPromise = api('GET', '/api/cart').catch(() => state.cart).finally(() => { _cartLoadPromise = null; });
+    }
+    state.cart = await _cartLoadPromise;
   } else {
     state.cart = { items: [], count: 0, subtotal: 0 };
   }
@@ -289,9 +338,9 @@ async function loadCart() {
   const badge = $('#actions .badge');
   if (badge && state.cart.count > 0) {
     badge.classList.remove('bump');
-    void badge.offsetWidth;
-    badge.classList.add('bump');
+    requestAnimationFrame(() => badge.classList.add('bump'));
   }
+  return state.cart;
 }
 
 /* ---------- Pages ---------- */
@@ -404,7 +453,26 @@ pages.shop = async (params) => {
   ]);
 
   const chip = (c, label) => `<a class="chip ${category === c ? 'on' : ''}" href="#/shop?${new URLSearchParams({ q, category: c, sort })}">${esc(label)}</a>`;
-  const hasFilter = Boolean(q || category || sort);
+  const renderMeta = (list, query) => {
+    const hasF = Boolean(query || category || sort);
+    return `
+      <span>พบสินค้าทั้งหมด <b>${list.length}</b> รายการ${query ? ` สำหรับคำค้น "<b>${esc(query)}</b>"` : ''}</span>
+      ${hasF ? `<a class="btn ghost sm" href="#/shop">✕ ล้างตัวกรองทั้งหมด</a>` : ''}
+    `;
+  };
+  const renderResults = (list, query) => list.length ? `
+    <div class="grid">${list.map(card).join('')}</div>
+  ` : `
+    <div class="empty">
+      <div style="font-size:36px;margin-bottom:8px">🔍</div>
+      <h3>ไม่พบสินค้าที่ตรงกับเงื่อนไข</h3>
+      <p class="muted">${query ? `ไม่พบสินค้าที่ตรงกับคำค้นหา "${esc(query)}"` : 'ร้านยังไม่ได้เพิ่มสินค้าในหมวดหมู่นี้ หรือสินค้ากำลังอยู่ระหว่างเตรียมสต็อก'}</p>
+      <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+        <a class="btn sm ghost" href="#/shop">ดูสินค้าทั้งหมด</a>
+        ${state.user?.role === 'admin' ? `<a class="btn sm" href="#/admin">+ ไปเพิ่มสินค้าในระบบจัดการร้าน</a>` : ''}
+      </div>
+    </div>
+  `;
 
   app.innerHTML = `
     <div class="crumbs"><a href="#/">หน้าแรก</a> / <a href="#/shop">สินค้าทั้งหมด</a> ${category ? `/ ${esc(category)}` : ''}</div>
@@ -422,7 +490,7 @@ pages.shop = async (params) => {
         ${categories.map((c) => chip(c.category, `${c.category}${c.n > 0 ? ` (${c.n})` : ''}`)).join('')}
       </div>
       <form class="tools" onsubmit="return A.search(event)">
-        <input id="shopSearchInput" type="search" name="q" value="${esc(q)}" placeholder="ค้นหาสินค้า..." aria-label="ค้นหาสินค้า">
+        <input id="shopSearchInput" type="search" name="q" value="${esc(q)}" placeholder="ค้นหาสินค้า..." aria-label="ค้นหาสินค้า" oninput="A.liveShopSearch(this)">
         <select name="sort" onchange="this.form.requestSubmit()" aria-label="เรียงลำดับ">
           ${[
             ['', 'เรียงตามปกติ'],
@@ -436,25 +504,31 @@ pages.shop = async (params) => {
       </form>
     </div>
 
-    <div class="shop-meta-bar">
-      <span>พบสินค้าทั้งหมด <b>${products.length}</b> รายการ${q ? ` สำหรับคำค้น "<b>${esc(q)}</b>"` : ''}</span>
-      ${hasFilter ? `<a class="btn ghost sm" href="#/shop">✕ ล้างตัวกรองทั้งหมด</a>` : ''}
-    </div>
-
-    ${products.length ? `
-      <div class="grid">${products.map(card).join('')}</div>
-    ` : `
-      <div class="empty">
-        <div style="font-size:36px;margin-bottom:8px">🔍</div>
-        <h3>ไม่พบสินค้าที่ตรงกับเงื่อนไข</h3>
-        <p class="muted">${q ? `ไม่พบสินค้าที่ตรงกับคำค้นหา "${esc(q)}"` : 'ร้านยังไม่ได้เพิ่มสินค้าในหมวดหมู่นี้ หรือสินค้ากำลังอยู่ระหว่างเตรียมสต็อก'}</p>
-        <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
-          <a class="btn sm ghost" href="#/shop">ดูสินค้าทั้งหมด</a>
-          ${state.user?.role === 'admin' ? `<a class="btn sm" href="#/admin">+ ไปเพิ่มสินค้าในระบบจัดการร้าน</a>` : ''}
-        </div>
-      </div>
-    `}
+    <div class="shop-meta-bar" id="shopMetaBar">${renderMeta(products, q)}</div>
+    <div id="shopResults">${renderResults(products, q)}</div>
   `;
+
+  let liveTimer = null;
+  let liveSeq = 0;
+  A.liveShopSearch = (inputEl) => {
+    clearTimeout(liveTimer);
+    const val = (inputEl?.value || '').trim();
+    const form = inputEl?.form;
+    const catVal = form?.querySelector('[name="category"]')?.value || '';
+    const sortVal = form?.querySelector('[name="sort"]')?.value || '';
+    liveTimer = setTimeout(async () => {
+      const seq = ++liveSeq;
+      const nextQs = new URLSearchParams({ q: val, category: catVal, sort: sortVal }).toString();
+      try {
+        const res = await api('GET', '/api/products?' + nextQs);
+        if (seq !== liveSeq || !$('#shopResults')) return;
+        $('#shopMetaBar').innerHTML = renderMeta(res.products, val);
+        $('#shopResults').innerHTML = renderResults(res.products, val);
+        initScrollReveal();
+        try { history.replaceState(null, '', '#/shop?' + nextQs); } catch {}
+      } catch {}
+    }, 200);
+  };
 };
 
 pages.product = async (params, id) => {
@@ -2754,23 +2828,37 @@ const A = window.A = {
   },
 
   wish(id, btn) {
-    safe(async () => {
-      if (!state.user) {
-        go('#/login');
-        return toast('กรุณาเข้าสู่ระบบเพื่อบันทึกรายการโปรด', true);
+    if (!state.user) {
+      go('#/login');
+      return toast('กรุณาเข้าสู่ระบบเพื่อบันทึกรายการโปรด', true);
+    }
+    const applyState = (el, active) => {
+      if (!el) return;
+      el.classList.toggle('on', active);
+      el.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (el.classList.contains('wish-btn')) {
+        el.textContent = active ? '♥ ถูกใจแล้ว' : '♡ โปรด';
+        el.title = active ? 'นำออกจากรายการโปรด' : 'เพิ่มในรายการโปรด';
       }
-      const r = await api('POST', '/api/wishlist/' + id);
-      if (btn) {
-        btn.classList.toggle('on', r.wished);
-        btn.setAttribute('aria-pressed', r.wished ? 'true' : 'false');
-        if (btn.classList.contains('wish-btn')) {
-          btn.textContent = r.wished ? '♥ ถูกใจแล้ว' : '♡ โปรด';
-          btn.title = r.wished ? 'นำออกจากรายการโปรด' : 'เพิ่มในรายการโปรด';
-        }
-        if (r.wished) spawnParticles(btn, ['♥', '♡', '✦']);
-      }
+    };
+    const prevWished = btn ? btn.classList.contains('on') : false;
+    const optimisticWished = !prevWished;
+    if (btn) {
+      applyState(btn, optimisticWished);
+      if (optimisticWished) spawnParticles(btn, ['♥', '♡', '✦']);
+    }
+    api('POST', '/api/wishlist/' + id).then((r) => {
+      if (btn) applyState(btn, r.wished);
       toast(r.wished ? 'เพิ่มในรายการโปรดแล้ว' : 'นำออกจากรายการโปรดแล้ว');
       if (location.hash.startsWith('#/wishlist')) refresh();
+    }).catch((e) => {
+      if (btn) applyState(btn, prevWished);
+      if (e.status === 401) {
+        go('#/login');
+        toast('กรุณาเข้าสู่ระบบเพื่อบันทึกรายการโปรด', true);
+      } else {
+        toast(e.message || 'อัปเดตรายการโปรดไม่สำเร็จ', true);
+      }
     });
   },
 
@@ -2845,6 +2933,8 @@ const A = window.A = {
     safe(async () => {
       if (q < 1) return A.removeItem(id);
       state.cart = await api('PUT', '/api/cart/' + id, { quantity: q });
+      _skipNextCartFetch = true;
+      _keepScrollOnce = true;
       refresh();
     });
   },
@@ -2852,6 +2942,8 @@ const A = window.A = {
   removeItem(id) {
     safe(async () => {
       state.cart = await api('DELETE', '/api/cart/' + id);
+      _skipNextCartFetch = true;
+      _keepScrollOnce = true;
       refresh();
     });
   },
@@ -3990,12 +4082,12 @@ function initRealtimeSqlStream() {
     });
     sqlEventSource.addEventListener('db_change', async (ev) => {
       try {
+        invalidateApiCache();
         const data = JSON.parse(ev.data || '{}');
         const pill = $('#sqlHeaderPill');
         if (pill) {
           pill.classList.remove('flash');
-          void pill.offsetWidth;
-          pill.classList.add('flash');
+          requestAnimationFrame(() => pill.classList.add('flash'));
         }
         // หากเปิดหน้า SQL Server (Realtime) อยู่ ให้ดึง Snapshot ใหม่มาแสดงผลทันทีโดยไม่ต้องรีเฟรชหน้า
         if (location.hash.startsWith('#/admin') && adminTab === 'sql') {
@@ -4008,7 +4100,7 @@ function initRealtimeSqlStream() {
           }
         } else if (data.source === 'ssms') {
           // หากเป็นการแก้ไขมาจากโปรแกรม SSMS บนเครื่อง ให้รีเฟรชหน้าเว็บอัตโนมัติ
-          await loadCart();
+          await loadCart(true);
           route();
           toast('🔄 ซิงค์ข้อมูลล่าสุดจาก SQL Server (SSMS) แบบ Realtime แล้ว');
         }
@@ -4022,7 +4114,7 @@ let revealObserver = null;
 
 function initScrollReveal() {
   if (revealObserver) revealObserver.disconnect();
-  const targets = $$('.cat, .perk, .card, .policy-card, .review, .stat, .panel, .section-head', app);
+  const targets = $$('.cat, .perk, .card, .policy-card, .review', app);
   if (!('IntersectionObserver' in window)) {
     targets.forEach((el) => el.classList.add('is-visible'));
     return;
@@ -4034,13 +4126,14 @@ function initScrollReveal() {
         revealObserver.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+  }, { threshold: 0.04, rootMargin: '0px 0px 40px 0px' });
 
-  // Group siblings for smooth staggered delay
-  targets.forEach((el, idx) => {
+  // Group siblings for crisp short staggered delay
+  targets.forEach((el) => {
+    if (el.classList.contains('is-visible')) return;
     el.classList.add('reveal-item');
-    const sibIndex = [...(el.parentElement?.children || [])].indexOf(el);
-    const delay = Math.min(Math.max(0, sibIndex) * 55, 330);
+    const sibIndex = el.parentElement ? [...el.parentElement.children].indexOf(el) : 0;
+    const delay = Math.min(Math.max(0, sibIndex) * 28, 110);
     el.style.setProperty('--reveal-delay', `${delay}ms`);
     revealObserver.observe(el);
   });
@@ -4067,7 +4160,7 @@ function spawnParticles(anchorEl, symbols = ['✦', '•', '✧']) {
     p.style.setProperty('--ty', `${ty.toFixed(1)}px`);
     p.style.setProperty('--rot', `${rot.toFixed(0)}deg`);
     document.body.appendChild(p);
-    setTimeout(() => p.remove(), 780);
+    setTimeout(() => p.remove(), 760);
   }
 }
 
@@ -4099,7 +4192,7 @@ function animateCounters() {
   $$('[data-count]').forEach((el) => {
     const target = Number(el.dataset.count) || 0;
     const isMoney = el.dataset.money === '1';
-    const dur = 650;
+    const dur = 420;
     const start = performance.now();
     const step = (now) => {
       const t = Math.min(1, (now - start) / dur);
@@ -4124,31 +4217,46 @@ document.addEventListener('pointerdown', (e) => {
   wave.style.left = `${e.clientX - rect.left - d / 2}px`;
   wave.style.top = `${e.clientY - rect.top - d / 2}px`;
   btn.appendChild(wave);
-  setTimeout(() => wave.remove(), 680);
+  setTimeout(() => wave.remove(), 500);
 });
 
-// Interactive spotlight cursor tracking on cards, categories, and hero
+// Interactive spotlight cursor tracking throttled per animation frame
+let _spotRaf = 0;
+let _spotEvent = null;
 document.addEventListener('pointermove', (e) => {
-  const box = e.target.closest('.card, .cat, .hero');
+  const box = e.target.closest?.('.card, .cat, .hero');
   if (!box) return;
-  const r = box.getBoundingClientRect();
-  box.style.setProperty('--mouse-x', `${e.clientX - r.left}px`);
-  box.style.setProperty('--mouse-y', `${e.clientY - r.top}px`);
+  _spotEvent = { box, x: e.clientX, y: e.clientY };
+  if (_spotRaf) return;
+  _spotRaf = requestAnimationFrame(() => {
+    _spotRaf = 0;
+    if (!_spotEvent) return;
+    const { box: b, x, y } = _spotEvent;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--mouse-x', `${x - r.left}px`);
+    b.style.setProperty('--mouse-y', `${y - r.top}px`);
+  });
 }, { passive: true });
 
-// Scroll progress bar, sticky header elevation & back-to-top button
+// Scroll progress bar, sticky header elevation & back-to-top button (rAF throttled)
+const _scrollEls = { bar: null, hdr: null, btt: null };
+let _scrollRaf = 0;
 window.addEventListener('scroll', () => {
-  const doc = document.documentElement;
-  const scrollTop = doc.scrollTop || document.body.scrollTop;
-  const scrollHeight = doc.scrollHeight - doc.clientHeight;
-  const bar = $('#scrollProgress');
-  if (bar) {
-    bar.style.width = scrollHeight > 0 ? `${(scrollTop / scrollHeight) * 100}%` : '0%';
-  }
-  const hdr = $('.site-header');
-  if (hdr) hdr.classList.toggle('scrolled', scrollTop > 12);
-  const btt = $('#backToTop');
-  if (btt) btt.classList.toggle('show', scrollTop > 360);
+  if (_scrollRaf) return;
+  _scrollRaf = requestAnimationFrame(() => {
+    _scrollRaf = 0;
+    const doc = document.documentElement;
+    const scrollTop = doc.scrollTop || document.body.scrollTop;
+    const scrollHeight = doc.scrollHeight - doc.clientHeight;
+    const bar = _scrollEls.bar || (_scrollEls.bar = $('#scrollProgress'));
+    if (bar && !bar.classList.contains('is-loading')) {
+      bar.style.width = scrollHeight > 0 ? `${(scrollTop / scrollHeight) * 100}%` : '0%';
+    }
+    const hdr = _scrollEls.hdr || (_scrollEls.hdr = $('.site-header'));
+    if (hdr) hdr.classList.toggle('scrolled', scrollTop > 12);
+    const btt = _scrollEls.btt || (_scrollEls.btt = $('#backToTop'));
+    if (btt) btt.classList.toggle('show', scrollTop > 360);
+  });
 }, { passive: true });
 
 // Close active overlays / drawers on Escape
@@ -4161,7 +4269,11 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- Router ---------- */
+let _routeSeq = 0;
+let _keepScrollOnce = false;
+
 async function route() {
+  const seq = ++_routeSeq;
   const raw = location.hash.slice(1) || '/';
   const [path, qs] = raw.split('?');
   const params = new URLSearchParams(qs || '');
@@ -4169,24 +4281,37 @@ async function route() {
   const name = parts[0] || 'home';
   const page = pages[name];
   A.toggleQuickSearch?.(false);
-  window.scrollTo(0, 0);
+  if (_keepScrollOnce) {
+    _keepScrollOnce = false;
+  } else {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
 
   if (!page) {
     app.innerHTML = '<div class="empty"><h3>ไม่พบหน้านี้</h3><a class="btn" style="margin-top:12px" href="#/">กลับหน้าแรก</a></div>';
     renderChrome();
     return;
   }
+  const bar = _scrollEls.bar || (_scrollEls.bar = $('#scrollProgress'));
+  const loadTimer = setTimeout(() => bar?.classList.add('is-loading'), 110);
   try {
     await page(params, parts[1]);
+    if (seq !== _routeSeq) return;
     app.classList.remove('page-enter');
-    void app.offsetWidth;
-    app.classList.add('page-enter');
+    requestAnimationFrame(() => app.classList.add('page-enter'));
     renderChrome();
     initScrollReveal();
   } catch (e) {
+    if (seq !== _routeSeq) return;
     if (e.status === 401) return go('#/login');
     app.innerHTML = `<div class="empty"><h3>เกิดข้อผิดพลาด</h3><p class="muted">${esc(e.message)}</p><a class="btn" style="margin-top:12px" href="#/">กลับหน้าแรก</a></div>`;
     renderChrome();
+  } finally {
+    clearTimeout(loadTimer);
+    if (seq === _routeSeq && bar) {
+      bar.classList.remove('is-loading');
+      bar.style.width = '0%';
+    }
   }
 }
 
@@ -4194,9 +4319,12 @@ window.addEventListener('hashchange', route);
 
 /* ---------- App Initialization ---------- */
 (async function init() {
-  try { state.config = await api('GET', '/api/config'); } catch { /* defaults */ }
-  try { state.user = (await api('GET', '/api/me')).user; } catch { /* guest */ }
-  await loadCart();
+  const [cfgRes, meRes] = await Promise.allSettled([
+    api('GET', '/api/config'),
+    api('GET', '/api/me')
+  ]);
+  if (cfgRes.status === 'fulfilled' && cfgRes.value) state.config = cfgRes.value;
+  if (meRes.status === 'fulfilled' && meRes.value) state.user = meRes.value.user;
   initRealtimeSqlStream();
-  route();
+  await Promise.all([loadCart(), route()]);
 })();

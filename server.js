@@ -160,12 +160,6 @@ const wrap = (fn) => async (req, res) => {
       !req.path.startsWith('/api/logout')
     ) {
       sqlSync.notifyChange(`${req.method} ${req.path}`, 'web');
-      if (sqlSync.getGitHubStatus().connected) {
-        await Promise.race([
-          sqlSync.syncToGitHubNow(`${req.method} ${req.path}`).catch(() => null),
-          new Promise((r) => setTimeout(r, 4500))
-        ]);
-      }
     }
     res.json(out);
   } catch (e) {

@@ -1239,19 +1239,32 @@ function createRealtimeSqlManager(db) {
       try {
         try { db.exec('PRAGMA wal_checkpoint(TRUNCATE);'); } catch {}
         const snap = getSnapshot(db);
-        const snapStr = JSON.stringify(snap);
-        atomicWriteFileSync(SNAPSHOT_FILE_PATH, snapStr, 'utf8');
-        const script = generateSqlServerScript(db, snap);
-        atomicWriteFileSync(SQL_FILE_PATH, script, 'utf8');
-        cachedSnap = snap;
-        cachedScript = script;
-        cachedMeta = {
-          instance: snap.instance,
-          database: snap.database,
-          checksum: snap.checksum,
-          timestamp: snap.timestamp,
-          counts: snap.counts
-        };
+        const alreadyFresh =
+          cachedSnap &&
+          cachedScript &&
+          cachedSnap.checksum === snap.checksum &&
+          fs.existsSync(SNAPSHOT_FILE_PATH) &&
+          fs.existsSync(SQL_FILE_PATH);
+        let snapStr, script;
+        if (alreadyFresh) {
+          snap.timestamp = cachedSnap.timestamp;
+          snapStr = JSON.stringify(snap);
+          script = cachedScript;
+        } else {
+          snapStr = JSON.stringify(snap);
+          atomicWriteFileSync(SNAPSHOT_FILE_PATH, snapStr, 'utf8');
+          script = generateSqlServerScript(db, snap);
+          atomicWriteFileSync(SQL_FILE_PATH, script, 'utf8');
+          cachedSnap = snap;
+          cachedScript = script;
+          cachedMeta = {
+            instance: snap.instance,
+            database: snap.database,
+            checksum: snap.checksum,
+            timestamp: snap.timestamp,
+            counts: snap.counts
+          };
+        }
         try { cachedDataVer = db.prepare('PRAGMA data_version').get()?.data_version; } catch {}
 
         const token = getGitHubToken();
