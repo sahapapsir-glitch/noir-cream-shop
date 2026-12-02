@@ -1,7 +1,7 @@
 -- ============================================================================
 -- NOIR & CREAM CLOTHING SHOP — REALTIME MICROSOFT SQL SERVER DATABASE
 -- Instance: .\SQLEXPRESS01 | Database: [NoirCreamShop]
--- Checksum: 9cf5f2ada70d142c | Updated: 2026-12-02T14:39:29.306Z
+-- Checksum: c5c92911ac7406a1 | Updated: 2026-12-02T14:40:07.034Z
 -- Compatible with: Microsoft SQL Server 2017+, 2022, 2025 & SSMS 20/21/22
 -- ============================================================================
 
@@ -492,7 +492,7 @@ INSERT INTO dbo.product (product_id, name, category, description, status, stock,
 เพศ  ผู้หญิง ขนาด  ฟรีไซส์', N'active', 40, 40, 1790, 3, 2, N'https://www.central.co.th/_next/image?url=https%3A%2F%2Fassets.central.co.th%2Ffile-assets%2FCDSPIM%2Fweb%2FImage%2FCDS3203%2FMARDIMERCREDI-TSHIRTNEZTOUTROSE02IVORYPINKF-CDS32033793-1.webp&w=1080&q=75', 1, '2026-11-17 15:58:23'),
 (35, N'Polo Bear Fleece Sweatshirt', N'เสื้อแขนยาว', N'brand:Polo Ralph Lauren', N'active', 158, 158, 2400, 1, 1, N'https://is8.revolveassets.com/images/p4/n/z/PLAU-MK263_V1.jpg', 0, '2026-11-17 16:01:36'),
 (37, N'Collegiate Sweatshirt', N'เสื้อแขนยาว', N'Malbon', N'active', 175, 175, 5600, 3, 2, N'https://is8.revolveassets.com/images/p4/n/z/MGOL-MK46_V1.jpg', 0, '2026-11-17 16:09:34'),
-(38, N'Script Logo Skate Hoodie', N'เสื้อแขนยาว', N'brand:OFF-WHITE', N'active', 80, 80, 19999, NULL, 1, N'https://is8.revolveassets.com/images/p4/n/z/OFFF-MK152_V1.jpg', 0, '2026-11-17 16:12:23'),
+(38, N'Script Logo Skate Hoodie', N'เสื้อแขนยาว', N'brand:OFF-WHITE', N'active', 79, 79, 19999, NULL, 1, N'https://is8.revolveassets.com/images/p4/n/z/OFFF-MK152_V1.jpg', 0, '2026-11-17 16:12:23'),
 (39, N'Stripe Rugby Polo', N'เสื้อแขนยาว', N'Polo Ralph Lauren', N'active', 100, 100, 4800, 3, 2, N'https://is8.revolveassets.com/images/p4/n/z/PLAU-MS541_V1.jpg', 0, '2026-11-17 16:18:00'),
 (40, N'Lee ON THE GO Women’s T-Shirt Pink', N'เสื้อยืด', N'เสื้อยืดแขนสั้นผู้หญิง คอลเลคชั่น On The Go Boyfriend Fit สีชมพู ผลิตจาก คอตตอน 100% ระบายอากาศได้ดี สวมใส่สบาย ไม่ร้อน ให้สัมผัสที่นุ่มและสบาย เหมาะกับการสวมใส่ในชีวิตประจำวัน เนื้อผ้าให้ความรู้สึกเป็นธรรมชาติและระบายอากาศได้ดี', N'active', 75, 75, 690, 2, 1, N'https://www.central.co.th/_next/image?url=https%3A%2F%2Fassets.central.co.th%2Ffile-assets%2FCDSPIM%2Fweb%2FImage%2FMKP1093%2FLEE-WOMENSSHORTSLEEVETSHIRTONTHEGOCOLLECTIONBOYFRIENDFITPINK-MKP1093361409-1.webp&w=1080&q=75', 0, '2026-11-17 16:18:46'),
 (41, N'Signature Classic Half Zip Sweatshirt', N'เสื้อแขนยาว', N'brand:Fear of God ESSENTIALS', N'active', 120, 120, 5888, 1, 2, N'https://is8.revolveassets.com/images/p4/n/z/FALF-MK136_V1.jpg', 0, '2026-11-17 16:21:43'),
@@ -564,7 +564,7 @@ INSERT INTO dbo.product_variant (variant_id, product_id, size, color, color_hex,
 (223, 37, N'2XL', N'สีขาวงาช้าง / สีครีมอ่อน', N'#eae7df', N'https://is8.revolveassets.com/images/p4/n/z/MGOL-MK46_V1.jpg', 5600, 35, 35, N'SKU-37-2XL-สีขาวงาช้าง/สีครีมอ่อน'),
 (224, 38, N'S', N'ดำ', N'#000000', N'https://is8.revolveassets.com/images/p4/n/z/OFFF-MK152_V1.jpg', 19999, 20, 20, N'SKU-38-S-ดำ'),
 (225, 38, N'M', N'ดำ', N'#000000', N'https://is8.revolveassets.com/images/p4/n/z/OFFF-MK152_V1.jpg', 19999, 20, 20, N'SKU-38-M-ดำ'),
-(226, 38, N'L', N'ดำ', N'#000000', N'https://is8.revolveassets.com/images/p4/n/z/OFFF-MK152_V1.jpg', 19999, 20, 20, N'SKU-38-L-ดำ'),
+(226, 38, N'L', N'ดำ', N'#000000', N'https://is8.revolveassets.com/images/p4/n/z/OFFF-MK152_V1.jpg', 19999, 19, 19, N'SKU-38-L-ดำ'),
 (227, 38, N'XL', N'ดำ', N'#000000', N'https://is8.revolveassets.com/images/p4/n/z/OFFF-MK152_V1.jpg', 21000, 20, 20, N'SKU-38-XL-ดำ'),
 (228, 39, N'S', N'สีกรมท่า / สีขาว', N'#373e54', N'https://is8.revolveassets.com/images/p4/n/z/PLAU-MS541_V1.jpg', 4800, 25, 25, N'SKU-39-S-สีกรมท่า/สีขาว'),
 (229, 39, N'M', N'สีกรมท่า / สีขาว', N'#373e54', N'https://is8.revolveassets.com/images/p4/n/z/PLAU-MS541_V1.jpg', 4800, 25, 25, N'SKU-39-M-สีกรมท่า/สีขาว'),
@@ -677,14 +677,13 @@ INSERT INTO dbo.product_variant (variant_id, product_id, size, color, color_hex,
 (358, 68, N'XL', N'ขาว', N'#ffffff', N'https://th.hm.com/cdn/shop/files/6586560871845dd06b093e3777ddfb71f78ff84b_xxl-1.jpg?v=1794515157&width=1200', 399, 15, 15, N'SKU-68-XL-ขาว');
 SET IDENTITY_INSERT dbo.product_variant OFF;
 
--- ตาราง dbo.cart_item (2 รายการ)
+-- ตาราง dbo.cart_item (1 รายการ)
 SET IDENTITY_INSERT dbo.cart_item ON;
 INSERT INTO dbo.cart_item (cart_id, customer_id, variant_id, product_id, quantity, total_price) VALUES
-(10, 23, 165, 24, 1, 2900),
-(25, 1, 226, 38, 1, 19999);
+(10, 23, 165, 24, 1, 2900);
 SET IDENTITY_INSERT dbo.cart_item OFF;
 
--- ตาราง dbo.[order] (15 รายการ)
+-- ตาราง dbo.[order] (16 รายการ)
 SET IDENTITY_INSERT dbo.[order] ON;
 INSERT INTO dbo.[order] (order_id, customer_id, product_id, order_date, status, subtotal, discount, shipping_fee, total_price, coupon_code, ship_name, ship_phone, ship_address) VALUES
 (8, 22, 28, '2026-11-17 16:16:50', N'completed', 1580, 0, 0, 1580, NULL, N'Jiraporn konsoi', N'0819551245', N'11 หมู่บ้านสัมกร กรุงเทพกรีฑรา ทับช้าง สะพานสูง กรุงเทพมหานคร 10250'),
@@ -701,10 +700,11 @@ INSERT INTO dbo.[order] (order_id, customer_id, product_id, order_date, status, 
 (19, 1, 24, '2026-12-02 14:23:27', N'pending', 2900, 290, 0, 2610, N'WELCOME10', N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540'),
 (20, 1, 30, '2026-12-02 14:27:09', N'pending', 3000, 0, 0, 3000, NULL, N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540'),
 (21, 1, 31, '2026-12-02 14:28:46', N'paid', 3600, 100, 0, 3500, N'SAVE100', N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540'),
-(22, 1, 28, '2026-12-02 14:33:09', N'paid', 790, 0, 50, 840, NULL, N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540');
+(22, 1, 28, '2026-12-02 14:33:09', N'paid', 790, 0, 50, 840, NULL, N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540'),
+(23, 1, 38, '2026-12-02 14:40:07', N'pending', 19999, 2000, 0, 17999, N'WELCOME10', N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540');
 SET IDENTITY_INSERT dbo.[order] OFF;
 
--- ตาราง dbo.order_item (16 รายการ)
+-- ตาราง dbo.order_item (17 รายการ)
 SET IDENTITY_INSERT dbo.order_item ON;
 INSERT INTO dbo.order_item (order_item_id, order_id, variant_id, product_id, quantity, unit_price, total_price) VALUES
 (9, 8, 183, 28, 2, 790, 1580),
@@ -722,10 +722,11 @@ INSERT INTO dbo.order_item (order_item_id, order_id, variant_id, product_id, qua
 (21, 19, 165, 24, 1, 2900, 2900),
 (22, 20, 190, 30, 1, 3000, 3000),
 (23, 21, 195, 31, 1, 3600, 3600),
-(24, 22, 182, 28, 1, 790, 790);
+(24, 22, 182, 28, 1, 790, 790),
+(25, 23, 226, 38, 1, 19999, 19999);
 SET IDENTITY_INSERT dbo.order_item OFF;
 
--- ตาราง dbo.payment (15 รายการ)
+-- ตาราง dbo.payment (16 รายการ)
 SET IDENTITY_INSERT dbo.payment ON;
 INSERT INTO dbo.payment (payment_id, order_id, method, status, amount, paid_at) VALUES
 (8, 8, N'โอนผ่านธนาคาร', N'paid', 1580, '2026-11-17 16:16:54'),
@@ -742,7 +743,8 @@ INSERT INTO dbo.payment (payment_id, order_id, method, status, amount, paid_at) 
 (19, 19, N'โอนผ่านธนาคาร', N'pending', 2610, NULL),
 (20, 20, N'โอนผ่านธนาคาร', N'pending', 3000, NULL),
 (21, 21, N'โอนผ่านธนาคาร', N'paid', 3500, '2026-12-02 14:29:11'),
-(22, 22, N'โอนผ่านธนาคาร', N'paid', 840, '2026-12-02 14:33:30');
+(22, 22, N'โอนผ่านธนาคาร', N'paid', 840, '2026-12-02 14:33:30'),
+(23, 23, N'โอนผ่านธนาคาร', N'pending', 17999, NULL);
 SET IDENTITY_INSERT dbo.payment OFF;
 
 -- ตาราง dbo.shipment (11 รายการ)
