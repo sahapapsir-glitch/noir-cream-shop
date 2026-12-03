@@ -1,7 +1,7 @@
 -- ============================================================================
 -- NOIR & CREAM CLOTHING SHOP — REALTIME MICROSOFT SQL SERVER DATABASE
 -- Instance: .\SQLEXPRESS01 | Database: [NoirCreamShop]
--- Checksum: 7bd9be677bd29cca | Updated: 2026-12-03T08:32:41.657Z
+-- Checksum: 38a1ec2aa78962af | Updated: 2026-12-03T08:35:07.717Z
 -- Compatible with: Microsoft SQL Server 2017+, 2022, 2025 & SSMS 20/21/22
 -- ============================================================================
 
@@ -680,10 +680,11 @@ INSERT INTO dbo.product_variant (variant_id, product_id, size, color, color_hex,
 (358, 68, N'XL', N'ขาว', N'#ffffff', N'https://th.hm.com/cdn/shop/files/6586560871845dd06b093e3777ddfb71f78ff84b_xxl-1.jpg?v=1794515157&width=1200', 399, 15, 15, N'SKU-68-XL-ขาว');
 SET IDENTITY_INSERT dbo.product_variant OFF;
 
--- ตาราง dbo.cart_item (1 รายการ)
+-- ตาราง dbo.cart_item (2 รายการ)
 SET IDENTITY_INSERT dbo.cart_item ON;
 INSERT INTO dbo.cart_item (cart_id, customer_id, variant_id, product_id, quantity, total_price) VALUES
-(10, 23, 165, 24, 1, 2900);
+(10, 23, 165, 24, 1, 2900),
+(23, 26, 168, 24, 1, 2900);
 SET IDENTITY_INSERT dbo.cart_item OFF;
 
 -- ตาราง dbo.[order] (19 รายการ)
