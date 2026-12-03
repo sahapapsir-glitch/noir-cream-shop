@@ -1,7 +1,7 @@
 -- ============================================================================
 -- NOIR & CREAM CLOTHING SHOP — REALTIME MICROSOFT SQL SERVER DATABASE
 -- Instance: .\SQLEXPRESS01 | Database: [NoirCreamShop]
--- Checksum: f764586aaf03808a | Updated: 2026-12-03T08:07:31.962Z
+-- Checksum: 27334be6c41819f2 | Updated: 2026-12-03T08:25:00.284Z
 -- Compatible with: Microsoft SQL Server 2017+, 2022, 2025 & SSMS 20/21/22
 -- ============================================================================
 
@@ -424,7 +424,7 @@ INSERT INTO dbo.supplier (supplier_id, name, contact_name, phone, email, address
 (3, N'Denim House', N'คุณก้อง', N'038-555-666', N'order@denimhouse.example', N'ชลบุรี', 1, 1);
 SET IDENTITY_INSERT dbo.supplier OFF;
 
--- ตาราง dbo.customer (24 รายการ)
+-- ตาราง dbo.customer (25 รายการ)
 SET IDENTITY_INSERT dbo.customer ON;
 INSERT INTO dbo.customer (customer_id, first_name, last_name, phone, email, address, admin_id, password_hash, created_at) VALUES
 (1, N'สมชาย', N'ทดสอบ', N'089-999-9999', N'demo@shop.com', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540', 1, N'$2b$10$ZOb/yCkPVuDXc9kPaJHQreOI7VIqIIV7hJ.SH2jDhB6YA7na.5yvq', '2026-11-10 07:35:51'),
@@ -450,7 +450,8 @@ INSERT INTO dbo.customer (customer_id, first_name, last_name, phone, email, addr
 (21, N'ชานนท์', N'วิมลศิลป์', N'080-123-4567', N'chanon.w@fake.com', N'เลขที่ 42/158 ซอยพัฒนาอุดร 6 เฟสการ์เดน 2 หมู่บ้านสิทธาการ์เด้นท์ โฮม อุดรธานีการ์เดน หมู่ 5 ซอยบ้านหนองขาม 12 ถนนรอบเมืองสายเหนือ หมากแข้ง เมืองอุดรธานี อุดรธานี 41000', 5, N'$2b$10$sj3AYZjrckAowLUgHJQ70uAuGAzqlIfhpT9CoxsZnnxFMMIPqpqQq', '2026-11-17 13:38:37'),
 (22, N'จิราภรณ์', N'ธาราสืบ', N'0819551264', N'jiraporn4956@gmail.com', N'11 หมู่บ้านสัมกร กรุงเทพกรีฑรา ทับช้าง สะพานสูง กรุงเทพมหานคร 10250', 1, N'$2b$10$Oy5mmGdeSFfWeX3Z3Cz6w.BnKheY.OowM4DhDUGEX74A/Y8/gSHHu', '2026-11-17 16:14:37'),
 (23, N'นรทิพย์', N'แสวงพา', N'062 268 3791', N'demo@gmail.com', NULL, 1, N'$2b$10$htKuim66qr.NUPpYHFFlx.f31usdOducesDMwiW/ZiFO/qSkfGhEq', '2026-11-18 13:47:15'),
-(24, N'demo@shop.com', N'ลาบจัง', N'0000000000', N'phuwminaiai@gmail.com', NULL, 1, N'$2b$10$vLmpN7eTmzeuKMUtw9yLfey3kNHpvGWdon7Jdpxsg7ujpfQLbodCe', '2026-12-02 16:29:42');
+(24, N'demo@shop.com', N'ลาบจัง', N'0000000000', N'phuwminaiai@gmail.com', NULL, 1, N'$2b$10$vLmpN7eTmzeuKMUtw9yLfey3kNHpvGWdon7Jdpxsg7ujpfQLbodCe', '2026-12-02 16:29:42'),
+(25, N'ปวริศา', N'โสมี', N'0802254527', N'pavarisa.som@mail.com', NULL, 1, N'$2b$10$lKIVptmTC7pGxb.gsOti.e8cQMm7uLgDCnlqwd0LoLZ9gxZwXHNIu', '2026-12-03 08:25:00');
 SET IDENTITY_INSERT dbo.customer OFF;
 
 -- ตาราง dbo.address (22 รายการ)
