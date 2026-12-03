@@ -1,7 +1,7 @@
 -- ============================================================================
 -- NOIR & CREAM CLOTHING SHOP — REALTIME MICROSOFT SQL SERVER DATABASE
 -- Instance: .\SQLEXPRESS01 | Database: [NoirCreamShop]
--- Checksum: b1360dc63ee81bd6 | Updated: 2026-12-03T06:47:11.163Z
+-- Checksum: 68d72bd9391d374a | Updated: 2026-12-03T06:47:27.407Z
 -- Compatible with: Microsoft SQL Server 2017+, 2022, 2025 & SSMS 20/21/22
 -- ============================================================================
 
@@ -518,7 +518,7 @@ INSERT INTO dbo.product (product_id, name, category, description, status, stock,
 (64, N'Lyon Jeans', N'กางเกง', N'Won Hundred', N'active', 165, 165, 10300, 3, 2, N'https://is8.revolveassets.com/images/p4/n/z/WONH-MJ13_V1.jpg', 0, '2026-11-17 17:25:08'),
 (65, N'Satin Polka Dots', N'กางเกง', N'เนื้อผ้าหลัก ผ้าซาติน', N'active', 80, 80, 2700, 2, 1, N'https://www.jdsports.co.th/cdn/shop/files/jd_810591_b.jpg?v=1793176773&width=1007', 0, '2026-11-17 17:26:20'),
 (66, N'Los Angeles Lakers', N'เสื้อยืด', N'เสื้อยืดใส่ก่อนลงสนามบาสเก็ตบอลผู้ชาย Noir&Cream', N'active', 75, 75, 1700, 2, 2, N'https://static.nike.com/a/images/t_PDP_1728_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/d01dedfc-cfc7-455a-af38-b53a27dc9ef3/LAL+M+NK+SS+PREGAME+TEE.png', 1, '2026-11-18 06:03:19'),
-(68, N'Regular Fit', N'เสื้อยืด', N'เสื้อยืดผ้าฝ้ายจอร์ซี่น้ำหนักเบา', N'active', 131, 131, 390, 2, 1, N'https://th.hm.com/cdn/shop/files/19108b8f7717f2afbeb05c645a5fe6640b961445_xxl-1.jpg?v=1794436407&width=1200', 0, '2026-11-23 15:23:47');
+(68, N'Regular Fit', N'เสื้อยืด', N'เสื้อยืดผ้าฝ้ายจอร์ซี่น้ำหนักเบา', N'active', 130, 130, 390, 2, 1, N'https://th.hm.com/cdn/shop/files/19108b8f7717f2afbeb05c645a5fe6640b961445_xxl-1.jpg?v=1794436407&width=1200', 0, '2026-11-23 15:23:47');
 SET IDENTITY_INSERT dbo.product OFF;
 
 -- ตาราง dbo.product_variant (150 รายการ)
@@ -672,20 +672,19 @@ INSERT INTO dbo.product_variant (variant_id, product_id, size, color, color_hex,
 (352, 68, N'M', N'ดำ', N'#000000', NULL, 390, 20, 20, N'SKU-68-M-ดำ'),
 (353, 68, N'L', N'ดำ', N'#000000', NULL, 390, 20, 20, N'SKU-68-L-ดำ'),
 (354, 68, N'XL', N'ดำ', N'#000000', NULL, 390, 15, 15, N'SKU-68-XL-ดำ'),
-(355, 68, N'S', N'ขาว', N'#ffffff', N'https://th.hm.com/cdn/shop/files/6586560871845dd06b093e3777ddfb71f78ff84b_xxl-1.jpg?v=1794515157&width=1200', 399, 11, 11, N'SKU-68-S-ขาว'),
+(355, 68, N'S', N'ขาว', N'#ffffff', N'https://th.hm.com/cdn/shop/files/6586560871845dd06b093e3777ddfb71f78ff84b_xxl-1.jpg?v=1794515157&width=1200', 399, 10, 10, N'SKU-68-S-ขาว'),
 (356, 68, N'M', N'ขาว', N'#ffffff', N'https://th.hm.com/cdn/shop/files/6586560871845dd06b093e3777ddfb71f78ff84b_xxl-1.jpg?v=1794515157&width=1200', 399, 15, 15, N'SKU-68-M-ขาว'),
 (357, 68, N'L', N'ขาว', N'#ffffff', N'https://th.hm.com/cdn/shop/files/6586560871845dd06b093e3777ddfb71f78ff84b_xxl-1.jpg?v=1794515157&width=1200', 399, 15, 15, N'SKU-68-L-ขาว'),
 (358, 68, N'XL', N'ขาว', N'#ffffff', N'https://th.hm.com/cdn/shop/files/6586560871845dd06b093e3777ddfb71f78ff84b_xxl-1.jpg?v=1794515157&width=1200', 399, 15, 15, N'SKU-68-XL-ขาว');
 SET IDENTITY_INSERT dbo.product_variant OFF;
 
--- ตาราง dbo.cart_item (2 รายการ)
+-- ตาราง dbo.cart_item (1 รายการ)
 SET IDENTITY_INSERT dbo.cart_item ON;
 INSERT INTO dbo.cart_item (cart_id, customer_id, variant_id, product_id, quantity, total_price) VALUES
-(10, 23, 165, 24, 1, 2900),
-(21, 1, 355, 68, 1, 399);
+(10, 23, 165, 24, 1, 2900);
 SET IDENTITY_INSERT dbo.cart_item OFF;
 
--- ตาราง dbo.[order] (17 รายการ)
+-- ตาราง dbo.[order] (18 รายการ)
 SET IDENTITY_INSERT dbo.[order] ON;
 INSERT INTO dbo.[order] (order_id, customer_id, product_id, order_date, status, subtotal, discount, shipping_fee, total_price, coupon_code, ship_name, ship_phone, ship_address) VALUES
 (8, 22, 28, '2026-11-17 16:16:50', N'completed', 1580, 0, 0, 1580, NULL, N'Jiraporn konsoi', N'0819551245', N'11 หมู่บ้านสัมกร กรุงเทพกรีฑรา ทับช้าง สะพานสูง กรุงเทพมหานคร 10250'),
@@ -704,10 +703,11 @@ INSERT INTO dbo.[order] (order_id, customer_id, product_id, order_date, status, 
 (21, 1, 31, '2026-12-02 14:28:46', N'paid', 3600, 100, 0, 3500, N'SAVE100', N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540'),
 (22, 1, 28, '2026-12-02 14:33:09', N'paid', 790, 0, 50, 840, NULL, N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540'),
 (23, 1, 38, '2026-12-02 14:40:07', N'paid', 19999, 2000, 0, 17999, N'WELCOME10', N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540'),
-(24, 1, 39, '2026-12-02 14:46:36', N'paid', 4800, 480, 0, 4320, N'WELCOME10', N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540');
+(24, 1, 39, '2026-12-02 14:46:36', N'paid', 4800, 480, 0, 4320, N'WELCOME10', N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540'),
+(25, 1, 68, '2026-12-03 06:47:27', N'pending', 399, 0, 50, 449, NULL, N'สมชาย ทดสอบ', N'089-999-9999', N'12123 อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7 ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12 บางพลีใหญ่ บางพลี สมุทรปราการ 10540');
 SET IDENTITY_INSERT dbo.[order] OFF;
 
--- ตาราง dbo.order_item (18 รายการ)
+-- ตาราง dbo.order_item (19 รายการ)
 SET IDENTITY_INSERT dbo.order_item ON;
 INSERT INTO dbo.order_item (order_item_id, order_id, variant_id, product_id, quantity, unit_price, total_price) VALUES
 (9, 8, 183, 28, 2, 790, 1580),
@@ -727,10 +727,11 @@ INSERT INTO dbo.order_item (order_item_id, order_id, variant_id, product_id, qua
 (23, 21, 195, 31, 1, 3600, 3600),
 (24, 22, 182, 28, 1, 790, 790),
 (25, 23, 226, 38, 1, 19999, 19999),
-(26, 24, 228, 39, 1, 4800, 4800);
+(26, 24, 228, 39, 1, 4800, 4800),
+(27, 25, 355, 68, 1, 399, 399);
 SET IDENTITY_INSERT dbo.order_item OFF;
 
--- ตาราง dbo.payment (17 รายการ)
+-- ตาราง dbo.payment (18 รายการ)
 SET IDENTITY_INSERT dbo.payment ON;
 INSERT INTO dbo.payment (payment_id, order_id, method, status, amount, paid_at) VALUES
 (8, 8, N'โอนผ่านธนาคาร', N'paid', 1580, '2026-11-17 16:16:54'),
@@ -749,7 +750,8 @@ INSERT INTO dbo.payment (payment_id, order_id, method, status, amount, paid_at) 
 (21, 21, N'โอนผ่านธนาคาร', N'paid', 3500, '2026-12-02 14:29:11'),
 (22, 22, N'โอนผ่านธนาคาร', N'paid', 840, '2026-12-02 14:33:30'),
 (23, 23, N'โอนผ่านธนาคาร', N'paid', 17999, '2026-12-02 14:40:24'),
-(24, 24, N'โอนผ่านธนาคาร', N'paid', 4320, '2026-12-02 14:46:59');
+(24, 24, N'โอนผ่านธนาคาร', N'paid', 4320, '2026-12-02 14:46:59'),
+(25, 25, N'โอนผ่านธนาคาร', N'pending', 449, NULL);
 SET IDENTITY_INSERT dbo.payment OFF;
 
 -- ตาราง dbo.shipment (11 รายการ)
