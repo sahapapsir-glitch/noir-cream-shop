@@ -1,7 +1,7 @@
 -- ============================================================================
 -- NOIR & CREAM CLOTHING SHOP — REALTIME MICROSOFT SQL SERVER DATABASE
 -- Instance: .\SQLEXPRESS01 | Database: [NoirCreamShop]
--- Checksum: 38a1ec2aa78962af | Updated: 2026-12-03T08:35:07.717Z
+-- Checksum: 073ccd9f350d62ec | Updated: 2026-12-03T08:35:46.379Z
 -- Compatible with: Microsoft SQL Server 2017+, 2022, 2025 & SSMS 20/21/22
 -- ============================================================================
 
@@ -452,10 +452,10 @@ INSERT INTO dbo.customer (customer_id, first_name, last_name, phone, email, addr
 (23, N'นรทิพย์', N'แสวงพา', N'062 268 3791', N'demo@gmail.com', NULL, 1, N'$2b$10$htKuim66qr.NUPpYHFFlx.f31usdOducesDMwiW/ZiFO/qSkfGhEq', '2026-11-18 13:47:15'),
 (24, N'demo@shop.com', N'ลาบจัง', N'0000000000', N'phuwminaiai@gmail.com', NULL, 1, N'$2b$10$vLmpN7eTmzeuKMUtw9yLfey3kNHpvGWdon7Jdpxsg7ujpfQLbodCe', '2026-12-02 16:29:42'),
 (25, N'ปวริศา', N'โสมี', N'0802254527', N'pavarisa.som@mail.com', NULL, 1, N'$2b$10$lKIVptmTC7pGxb.gsOti.e8cQMm7uLgDCnlqwd0LoLZ9gxZwXHNIu', '2026-12-03 08:25:00'),
-(26, N'สหภาพ', N'ศิริพร', N'0660021589', N'knot1245@gmail.com', NULL, 1, N'$2b$10$1un4.nwNQL7RfJ37Py/4oO1uh5fLZXvjhqb/rMDWwxzlWlJhaDsHa', '2026-12-03 08:32:41');
+(26, N'สหภาพ', N'ศิริพร', N'0660021589', N'knot1245@gmail.com', N'11 ABC 112 ACC www adad 12123', 1, N'$2b$10$1un4.nwNQL7RfJ37Py/4oO1uh5fLZXvjhqb/rMDWwxzlWlJhaDsHa', '2026-12-03 08:32:41');
 SET IDENTITY_INSERT dbo.customer OFF;
 
--- ตาราง dbo.address (22 รายการ)
+-- ตาราง dbo.address (23 รายการ)
 SET IDENTITY_INSERT dbo.address ON;
 INSERT INTO dbo.address (address_id, customer_id, recipient, phone, house_no, village, road, subdistrict, district, province, postal_code, is_default) VALUES
 (43, 1, N'สมชาย ทดสอบ', N'089-999-9999', N'12123', N'อาคารพาโนรามา ทาวเวอร์ สุขใจแลนด์ หมู่ 7', N'ซอยกิ่งแก้ว 25/1 ถนนบางนา-ตราด กม.12', N'บางพลีใหญ่', N'บางพลี', N'สมุทรปราการ', N'10540', 1),
@@ -479,7 +479,8 @@ INSERT INTO dbo.address (address_id, customer_id, recipient, phone, house_no, vi
 (61, 19, N'ศรัณย์ ธรรมทัศน์', N'098-901-2345', N'เลขที่ 84/39 ซอยชะอำใต้ 7 แปลงริมสระว่ายน้ำ', N'วิลล่า มาลี บีชไซด์ รีสอร์ทแอนด์เรสซิเดนซ์ หมู่ 3', N'ซอยร่วมจิตรพัฒนา ถนนเพชรเกษมสายใต้', N'ชะอำ', N'ชะอำ', N'เพชรบุรี', N'76120', 1),
 (62, 20, N'นภัสสร กิตติคุณ', N'099-012-3456', N'เลขที่ 310/25 ซอย 18 ซอยย่อยมัณฑนา 4', N'หมู่บ้านมัณฑนา วงแหวน-บางแค โครงการ 1', N'ซอยเพชรเกษม 63 แยก 8 ถนนกาญจนาภิเษก', N'บางแค', N'บางแค', N'กรุงเทพมหานคร', N'10160', 1),
 (63, 21, N'ชานนท์ วิมลศิลป์', N'080-123-4567', N'เลขที่ 42/158 ซอยพัฒนาอุดร 6 เฟสการ์เดน 2', N'หมู่บ้านสิทธาการ์เด้นท์ โฮม อุดรธานีการ์เดน หมู่ 5', N'ซอยบ้านหนองขาม 12 ถนนรอบเมืองสายเหนือ', N'หมากแข้ง', N'เมืองอุดรธานี', N'อุดรธานี', N'41000', 1),
-(64, 22, N'Jiraporn konsoi', N'0819551245', N'11', N'หมู่บ้านสัมกร', N'กรุงเทพกรีฑรา', N'ทับช้าง', N'สะพานสูง', N'กรุงเทพมหานคร', N'10250', 1);
+(64, 22, N'Jiraporn konsoi', N'0819551245', N'11', N'หมู่บ้านสัมกร', N'กรุงเทพกรีฑรา', N'ทับช้าง', N'สะพานสูง', N'กรุงเทพมหานคร', N'10250', 1),
+(65, 26, N'สหภาพ ศิริพร', N'0660021589', N'11', N'ABC', N'112', N'ACC', N'www', N'adad', N'12123', 1);
 SET IDENTITY_INSERT dbo.address OFF;
 
 -- ตาราง dbo.product (34 รายการ)
