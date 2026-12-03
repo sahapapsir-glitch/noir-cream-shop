@@ -1,7 +1,7 @@
 -- ============================================================================
 -- NOIR & CREAM CLOTHING SHOP — REALTIME MICROSOFT SQL SERVER DATABASE
 -- Instance: .\SQLEXPRESS01 | Database: [NoirCreamShop]
--- Checksum: 89dd1eea7c6a9560 | Updated: 2026-12-03T08:36:34.907Z
+-- Checksum: 436e26b2489a9b2f | Updated: 2026-12-03T08:36:42.593Z
 -- Compatible with: Microsoft SQL Server 2017+, 2022, 2025 & SSMS 20/21/22
 -- ============================================================================
 
@@ -781,12 +781,13 @@ INSERT INTO dbo.shipment (shipment_id, tracking_no, payment_id, order_id, produc
 (17, N'TH2612030270NUC3', 27, 27, 24, N'Flash Express', N'delivered', N'11 ABC 112 ACC www adad 12123', '2026-12-03 08:36:27');
 SET IDENTITY_INSERT dbo.shipment OFF;
 
--- ตาราง dbo.review (3 รายการ)
+-- ตาราง dbo.review (4 รายการ)
 SET IDENTITY_INSERT dbo.review ON;
 INSERT INTO dbo.review (review_id, customer_id, product_id, first_name, last_name, rating, comment, review_date, created_at) VALUES
 (5, 22, 28, N'จิราภรณ์', N'ธาราสืบ', 5, N'👍👍เสื้อสวย', N'2026-11-17', '2026-11-17 16:19:03'),
 (6, 1, 24, N'สมชาย', N'ทดสอบ', 4, N'ดีมากกๆ', N'2026-11-23', '2026-11-23 18:03:08'),
-(10, 1, 68, N'สมชาย', N'ทดสอบ', 5, N'very good มากๆ', N'2026-11-23', '2026-11-23 20:27:19');
+(10, 1, 68, N'สมชาย', N'ทดสอบ', 5, N'very good มากๆ', N'2026-11-23', '2026-11-23 20:27:19'),
+(11, 26, 24, N'สหภาพ', N'ศิริพร', 5, N'abc', N'2026-12-03', '2026-12-03 08:36:42');
 SET IDENTITY_INSERT dbo.review OFF;
 
 -- ตาราง dbo.wishlist (1 รายการ)
